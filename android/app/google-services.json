@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "438736813199",
+    "project_id": "roomie-a6590",
+    "storage_bucket": "roomie-a6590.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:438736813199:android:c29f4a64c1b8bfc315c4fa",
+        "android_client_info": {
+          "package_name": "nl.ceyda.roomie"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA7bdguK6iGaRKHyh9m24fVkY5nCvWacG0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

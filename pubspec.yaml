@@ -1,0 +1,30 @@
+name: roomie
+description: Shared living made kinder
+publish_to: none
+version: 1.0.0+1
+environment:
+  sdk: '>=3.10.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.5.3
+  firebase_core: ^4.1.0
+  firebase_auth: ^6.0.2
+  cloud_firestore: ^6.0.1
+  record: ^6.1.2
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/logo.png
+    - assets/DMSans_400Regular.ttf
+    - assets/OFL.txt
+  fonts:
+    - family: DM
+      fonts:
+        - asset: assets/DMSans_400Regular.ttf
+        - asset: assets/DMSans_700Bold.ttf
+          weight: 700

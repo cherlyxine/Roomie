@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function signed(){return request.auth != null;}
+  match /accounts/{user} {
+   allow get, delete: if signed() && user == request.auth.uid;
+   allow create,update: if signed() && user == request.auth.uid &&
+    request.resource.data.keys().hasOnly(['home']) &&
+    request.resource.data.home.matches('[A-Z2-9]{18}');
+  }
+  // The random 90-bit household ID is a private invitation capability.
+  match /houses/{house}/entries/{entry} {
+   function self(){return signed() && entry==request.auth.uid;}
+   function member(){
+    return signed() && get(/databases/$(database)/documents/houses/$(house)/entries/$(request.auth.uid)).data.kind=='person';
+   }
+   function joining(){
+    return signed() && getAfter(/databases/$(database)/documents/houses/$(house)/entries/$(request.auth.uid)).data.kind=='person';
+   }
+   function valid(){
+    let r=request.resource.data;
+    return r.id==entry && r.created is int && r.name is string && r.name.size()>0 &&
+      r.name.size()<=500 && (
+       (entry=='home' && r.kind=='settings' && r.limit is int && r.limit>=-75 && r.limit<=-5 && times(r)) ||
+       (r.kind=='person' && self() && r.name.size()<=28 && r.bio is string && r.long is bool &&
+        color(r.skin) && color(r.hair) && color(r.outfit) && times(r)) ||
+       (entry!='home' && entry.matches('[A-Z2-9]{18}|r[0-3]|t[0-3][0-2]') &&
+        (r.kind=='room' || (r.kind=='task' && r.room is string) ||
+        (r.kind=='item' && r.done is bool && r.who is string) ||
+        (r.kind=='event' && r.day is string && r.time is string) ||
+        (r.kind=='topic' && r.detail is string) ||
+        (r.kind=='comment' && r.topic is string) ||
+        (r.kind=='bill' && r.total is int && r.total>0 && r.users is list && r.users.size()>0 && r.names is map)))
+      );
+   }
+   function times(r){return r.start is int && r.start>=0 && r.start<1440 && r.end is int && r.end>=0 && r.end<1440;}
+   function color(n){return n is int && n>=0 && n<5;}
+   allow get: if signed() && (entry=='home' || member());
+   allow list: if member();
+   allow create: if signed() && house.matches('[A-Z2-9]{18}') && valid() &&
+    ((self() && request.resource.data.kind=='person' &&
+       existsAfter(/databases/$(database)/documents/houses/$(house)/entries/home)) ||
+     (request.resource.data.kind!='person' && joining() &&
+       (!(request.resource.data.kind in ['topic','comment','event']) || request.resource.data.who==request.auth.uid)));
+   allow update: if member() && valid() && request.resource.data.kind==resource.data.kind &&
+    (resource.data.kind!='topic' || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['v_'+request.auth.uid,'resolved']));
+   allow delete: if member() && entry!='home' && (resource.data.kind!='person'|| self());
+  }
+ }
+}
